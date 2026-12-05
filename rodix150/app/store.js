@@ -408,6 +408,8 @@
       dong: data.dong || '',
       target: data.target,
       qty: data.qty,
+      installPeriod: data.installPeriod || '',
+      benefitOptIn: !!data.benefitOptIn,
       message: data.message || '',
       source: data.source || '',
       consent: { agreed: true, at: now, version: 'v1' },
