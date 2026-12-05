@@ -377,7 +377,7 @@
         (signed ? '<span class="chip signed">서명 완료</span>' : '<span class="chip contract">서명 대기</span>') +
       '</div>' +
       '<div class="doc" id="docBody">' +
-        docHead('계 약 서', c.no, issueDate, '서명 시', rec.company + ' ' + rec.person + (rec.title ? ' ' + rec.title : '')) +
+        docHead('계 약 서', c.no, issueDate, '서명 완료 시', rec.company + ' ' + rec.person + (rec.title ? ' ' + rec.title : '')) +
         '<h2>계약 당사자</h2>' +
         '<div class="party">' +
           '<div><b>임대인 (갑)</b>피제이컴퍼니<br>대표 박재필<br>경상남도 양산시 물금읍 증산역로 162, 304호<br>1661-4112</div>' +
@@ -396,9 +396,11 @@
         '<h2>계약 조항</h2>' +
         '<div class="clause"><ol>' + clauses.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol></div>' +
         (c.special ? '<h2>특약</h2><div class="clause">' + esc(c.special) + '</div>' : '') +
+        '<div class="sign-section">' +
         '<h2>서명</h2>' +
         signBlock +
         '<p class="fine" style="margin-top:10px">문서 확인값 ' + esc(c.docHash || '-') + (signed ? ' · 서명 ' + S.fmtDateTime(c.signedAt) : '') + '</p>' +
+        '</div>' +
       '</div>' +
 
       (signed
@@ -428,12 +430,10 @@
             '<div style="margin-top:14px"><button type="submit" class="btn wide">서명하고 계약 완료</button></div>' +
           '</form>')
       +
-      '<div class="doc-toolbar no-print"' + (signed ? '' : ' style="display:none"') + '><button class="btn ghost" id="printBtn3">인쇄 · PDF 저장</button></div>' +
     '</div>';
 
     $('#printBtn').addEventListener('click', function () { window.print(); });
     if ($('#printBtn2')) $('#printBtn2').addEventListener('click', function () { window.print(); });
-    if ($('#printBtn3')) $('#printBtn3').addEventListener('click', function () { window.print(); });
     if (print) setTimeout(function () { window.print(); }, 400);
 
     if (!signed) initSignForm(rec);

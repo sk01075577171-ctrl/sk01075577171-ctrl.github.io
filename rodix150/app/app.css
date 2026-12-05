@@ -164,6 +164,7 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 .doc .clause ol{margin:4px 0 0;padding-left:18px}
 .doc .clause li{margin-bottom:3px}
 .sign-area{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.sign-section{break-inside:avoid;page-break-inside:avoid}
 .sign-box{border:1px solid #dde6ee;border-radius:8px;padding:10px;font-size:12px;min-height:108px;position:relative}
 .sign-box .lbl{font-size:11px;color:var(--muted);display:block;margin-bottom:4px}
 .sign-box .name{font-weight:800;color:var(--navy)}
@@ -255,7 +256,8 @@ details.set .inner{padding:0 14px 14px;border-top:1px solid var(--line)}
   .doc table{font-size:10.5px}
   .doc h2{font-size:12px;margin:12px 0 4px}
   .doc .clause{font-size:10.5px}
-  .sign-area{break-inside:avoid}
+  .sign-section{break-inside:avoid;page-break-inside:avoid}
+  .sign-area{break-inside:avoid;page-break-inside:avoid}
   a{color:inherit;text-decoration:none}
 }
 
