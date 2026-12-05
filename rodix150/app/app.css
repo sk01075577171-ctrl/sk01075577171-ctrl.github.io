@@ -249,6 +249,43 @@ details.set .inner{padding:0 14px 14px;border-top:1px solid var(--line)}
 .foot{padding:22px 0 34px;font-size:12px;color:var(--muted);text-align:center;line-height:1.7}
 .foot b{color:var(--ink)}
 
+/* 카드·혜택·대시보드 */
+.cards3{display:grid;grid-template-columns:1fr;gap:12px}
+.cards3 .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.cards3 .card h3{margin:0 0 6px;font-size:15.5px}
+.cards3 .card p{margin:0;font-size:13.5px;color:var(--muted)}
+.benefit{background:linear-gradient(135deg,#15283a,#22405c);color:#fff;border-radius:16px;padding:22px;box-shadow:var(--shadow)}
+.benefit-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.badge-free{background:#ffd9c5;color:#8a3b12;font-size:12px;font-weight:800;border-radius:999px;padding:4px 11px}
+.benefit-amount{font-size:26px;font-weight:800;letter-spacing:-.5px}
+.benefit-amount b{color:#ffb694}
+.benefit-desc{color:#dbe6ef;font-size:14px;margin:10px 0}
+.benefit-desc b{color:#fff}
+.benefit-list{color:#c9d5e0;font-size:13px;margin:0;padding-left:18px}
+.benefit-list li{margin-bottom:4px}
+.benefit-list b{color:#ffd9c5}
+
+.metric{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.metric span{display:block;font-size:11.5px;color:var(--muted)}
+.metric b{display:block;font-size:19px;color:var(--navy);line-height:1.25;margin-top:2px}
+.metric b em{font-style:normal;font-size:12px;color:var(--muted);font-weight:600}
+.dash{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.bars{display:flex;align-items:flex-end;gap:5px;height:110px;margin:6px 0 2px}
+.bars .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;min-width:0}
+.bars .col i{display:block;width:100%;background:#c7dcee;border-radius:4px 4px 0 0;min-height:2px}
+.bars .col.hot i{background:var(--orange)}
+.bars .col b{font-size:9.5px;color:var(--muted);font-weight:700}
+.bars .col span{font-size:8.5px;color:#9aabbb;white-space:nowrap}
+.legend{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:2px}
+.rank{display:grid;gap:7px}
+.rank-row{display:grid;grid-template-columns:1fr auto;gap:6px;font-size:13px;align-items:center}
+.rank-row .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank-row .val{font-weight:800;color:var(--navy);white-space:nowrap}
+.rank-row .bar-bg{grid-column:1/-1;height:5px;background:#eef3f8;border-radius:3px;overflow:hidden;margin-top:-2px}
+.rank-row .bar-bg i{display:block;height:100%;background:var(--orange)}
+.dash-two{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:700px){.dash{grid-template-columns:repeat(4,1fr)}.dash-two{grid-template-columns:1fr 1fr}.cards3{grid-template-columns:repeat(3,1fr)}}
+
 /* 인쇄 */
 @media print{
   @page{size:A4;margin:14mm 13mm}

@@ -39,6 +39,21 @@
 
   var USE_TYPES = ['공공기관·지자체', '아파트·주거단지', '학교·교육기관', '공공청사·복지시설', '공장·물류센터', '공원·산책로·등산로', '기타'];
 
+  /* 사전예약 — 2027년 3월 출시 전 단계 */
+  var LAUNCH = { year: 2027, month: 3, label: '2027년 3월' };
+  var TARGETS = ['아파트·주거단지', '학교·교육기관', '공공기관·지자체', '상가·상업시설', '공장·물류센터', '기타'];
+  var INSTALL_PERIODS = ['출시 직후 (2027년 3월)', '2027년 4~6월', '2027년 하반기', '미정'];
+  /* 사전예약 혜택 — 현물 증정. 단가·원가는 어디에도 적지 않는다. */
+  var BENEFIT = { filters: 5, hose: 1, label: '필터 5장 + 호스 1개' };
+  var RES_STATUS = [
+    { key: 'new', label: '신규' },
+    { key: 'contacted', label: '연락완료' },
+    { key: 'confirmed', label: '확정' },
+    { key: 'canceled', label: '취소' }
+  ];
+  var RES_LABEL = {};
+  RES_STATUS.forEach(function (s) { RES_LABEL[s.key] = s.label; });
+
   var DEFAULT_TERMS = {
     deposit: '없음',
     install: '별도 협의',
@@ -110,10 +125,11 @@
 
   function emptyDb() {
     return {
-      version: 1,
-      seq: { inquiry: 0, quote: 0, contract: 0 },
+      version: 2,
+      seq: { inquiry: 0, quote: 0, contract: 0, reservation: 0 },
       inquiries: [],
-      settings: { terms: Object.assign({}, DEFAULT_TERMS) }
+      reservations: [],
+      settings: { terms: Object.assign({}, DEFAULT_TERMS), benefitLimit: 0 }
     };
   }
 
@@ -246,8 +262,39 @@
     c3.docHash = hashText(contractText(c, Object.assign({}, DEFAULT_TERMS)));
 
     db.inquiries = [a, b, c];
-    db.seq = { inquiry: 3, quote: 2, contract: 1 };
+    db.seq = { inquiry: 3, quote: 2, contract: 1, reservation: 3 };
+    db.reservations = seedReservations(now);
     return db;
+  }
+
+  function seedReservations(now) {
+    var d = new Date(now - 86400000);
+    var dn = ymd(d);
+    function one(n, days, name, phone, city, dong, target, qty, status, memo) {
+      var at = new Date(now - days * 86400000).toISOString();
+      return {
+        id: uid('r_'),
+        no: 'PR-' + dn + '-' + pad(n, 4),
+        token: token(),
+        createdAt: at,
+        name: name,
+        phone: phone,
+        region: city,
+        dong: dong,
+        target: target,
+        qty: qty,
+        message: '',
+        consent: { agreed: true, at: at, version: 'v1' },
+        status: status,
+        memo: memo || '',
+        history: [{ at: at, text: '사전예약 접수' }]
+      };
+    }
+    return [
+      one(3, 0.2, '김정우', '010-0000-0001', '경남 양산시', '물금읍', '아파트·주거단지', 2, 'new', ''),
+      one(2, 1.1, '박서연', '010-0000-0002', '부산 강서구', '명지동', '공공기관·지자체', 3, 'contacted', '3월 출시 후 4월 도입 희망'),
+      one(1, 2.4, '이현우', '010-0000-0003', '경남 김해시', '내외동', '학교·교육기관', 1, 'confirmed', '시연 후 확정. 납품 3월 말')
+    ];
   }
 
   function load() {
@@ -263,7 +310,10 @@
       if (!parsed || !Array.isArray(parsed.inquiries)) throw new Error('bad');
       if (!parsed.settings) parsed.settings = { terms: Object.assign({}, DEFAULT_TERMS) };
       if (!parsed.settings.terms) parsed.settings.terms = Object.assign({}, DEFAULT_TERMS);
-      if (!parsed.seq) parsed.seq = { inquiry: parsed.inquiries.length, quote: 0, contract: 0 };
+      if (typeof parsed.settings.benefitLimit !== 'number') parsed.settings.benefitLimit = 0;
+      if (!parsed.seq) parsed.seq = { inquiry: parsed.inquiries.length, quote: 0, contract: 0, reservation: 0 };
+      if (!Array.isArray(parsed.reservations)) parsed.reservations = [];
+      if (typeof parsed.seq.reservation !== 'number') parsed.seq.reservation = parsed.reservations.length;
       return parsed;
     } catch (e) {
       var fresh = seed(emptyDb());
@@ -341,6 +391,171 @@
   function log(rec, text) {
     if (!rec.history) rec.history = [];
     rec.history.push({ at: isoNow(), text: text });
+  }
+
+  /* ---------------- 사전예약 ---------------- */
+  function createReservation(data) {
+    var db = load();
+    var now = isoNow();
+    var rec = {
+      id: uid('r_'),
+      no: todayNo(db, 'reservation', 'PR'),
+      token: token(),
+      createdAt: now,
+      name: data.name,
+      phone: data.phone,
+      region: data.region,
+      dong: data.dong || '',
+      target: data.target,
+      qty: data.qty,
+      message: data.message || '',
+      source: data.source || '',
+      consent: { agreed: true, at: now, version: 'v1' },
+      status: 'new',
+      memo: '',
+      history: [{ at: now, text: '사전예약 접수 (웹)' }]
+    };
+    db.reservations.unshift(rec);
+    save(db);
+    return rec;
+  }
+
+  function getReservation(id) {
+    var db = load();
+    for (var i = 0; i < db.reservations.length; i++) if (db.reservations[i].id === id) return db.reservations[i];
+    return null;
+  }
+
+  function updateReservation(id, fn) {
+    var db = load();
+    for (var i = 0; i < db.reservations.length; i++) {
+      if (db.reservations[i].id === id) {
+        fn(db.reservations[i], db);
+        db.reservations[i].updatedAt = isoNow();
+        save(db);
+        return db.reservations[i];
+      }
+    }
+    return null;
+  }
+
+  function setResStatus(id, key) {
+    return updateReservation(id, function (rec) {
+      if (rec.status === key) return;
+      rec.status = key;
+      log(rec, '상태 변경 → ' + (RES_LABEL[key] || key));
+    });
+  }
+
+  function setResMemo(id, memo) {
+    return updateReservation(id, function (rec) { rec.memo = memo; });
+  }
+
+  function startOfDay(d) {
+    d = d ? new Date(d) : new Date();
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+
+  /* 혜택 대상: 취소되지 않았고, 선착순 제한이 있으면 순번 안에 든 예약 (대수 누적) */
+  function benefitEligibility(db) {
+    db = db || load();
+    var limit = (db.settings && db.settings.benefitLimit) || 0;
+    var list = (db.reservations || []).slice().sort(function (a, b) {
+      return String(a.createdAt).localeCompare(String(b.createdAt));
+    });
+    var cum = 0;
+    var map = {};
+    list.forEach(function (r) {
+      var q = parseInt(r.qty, 10) || 0;
+      if (r.status === 'canceled') { map[r.id] = false; return; }
+      if (limit > 0) {
+        var fits = (cum + q) <= limit;
+        map[r.id] = fits;
+        if (fits) cum += q;
+      } else {
+        map[r.id] = true;
+        cum += q;
+      }
+    });
+    return { map: map, used: cum, limit: limit };
+  }
+
+  function reservationStats(db) {
+    db = db || load();
+    var list = db.reservations || [];
+    var today = startOfDay();
+    var weekAgo = new Date(today.getTime() - 6 * 86400000);
+    var elig = benefitEligibility(db);
+    var out = {
+      total: list.length,
+      qty: 0,
+      today: 0,
+      week: 0,
+      byStatus: { new: 0, contacted: 0, confirmed: 0, canceled: 0 },
+      byRegion: [],
+      byTarget: [],
+      bySource: [],
+      topRegion: [],
+      days: [],
+      benefit: {
+        eligibleCount: 0, eligibleQty: 0, filters: 0, hose: 0,
+        confirmedQty: 0, confirmedFilters: 0, confirmedHose: 0,
+        used: elig.used, limit: elig.limit, map: elig.map
+      }
+    };
+    var regionMap = {}, targetMap = {}, sourceMap = {};
+    list.forEach(function (r) {
+      var q = parseInt(r.qty, 10) || 0;
+      if (r.status !== 'canceled') out.qty += q;
+      out.byStatus[r.status] = (out.byStatus[r.status] || 0) + 1;
+      var at = new Date(r.createdAt);
+      if (at >= today) out.today++;
+      if (at >= weekAgo) out.week++;
+      var rg = r.region || '(미기재)';
+      if (!regionMap[rg]) regionMap[rg] = { region: rg, count: 0, qty: 0, confirmedQty: 0 };
+      regionMap[rg].count++;
+      regionMap[rg].qty += q;
+      if (r.status === 'confirmed') regionMap[rg].confirmedQty += q;
+      var tg = r.target || '(미기재)';
+      if (!targetMap[tg]) targetMap[tg] = { target: tg, count: 0, qty: 0 };
+      targetMap[tg].count++;
+      targetMap[tg].qty += q;
+      var sc = r.source || '(직접 입력)';
+      if (!sourceMap[sc]) sourceMap[sc] = { source: sc, count: 0, qty: 0 };
+      sourceMap[sc].count++;
+      sourceMap[sc].qty += q;
+      if (elig.map[r.id]) {
+        out.benefit.eligibleCount++;
+        out.benefit.eligibleQty += q;
+        out.benefit.filters += q * BENEFIT.filters;
+        out.benefit.hose += q * BENEFIT.hose;
+        if (r.status === 'confirmed') {
+          out.benefit.confirmedQty += q;
+          out.benefit.confirmedFilters += q * BENEFIT.filters;
+          out.benefit.confirmedHose += q * BENEFIT.hose;
+        }
+      }
+    });
+    out.byRegion = Object.keys(regionMap).map(function (k) { return regionMap[k]; })
+      .sort(function (a, b) { return b.qty - a.qty || b.count - a.count; });
+    out.byTarget = Object.keys(targetMap).map(function (k) { return targetMap[k]; })
+      .sort(function (a, b) { return b.qty - a.qty || b.count - a.count; });
+    out.bySource = Object.keys(sourceMap).map(function (k) { return sourceMap[k]; })
+      .sort(function (a, b) { return b.count - a.count || b.qty - a.qty; });
+    out.topRegion = out.byRegion.slice(0, 5);
+
+    /* 최근 14일 접수 추이 */
+    for (var i = 13; i >= 0; i--) {
+      var d0 = startOfDay(new Date(today.getTime() - i * 86400000));
+      var d1 = new Date(d0.getTime() + 86400000);
+      var n = 0, q = 0;
+      list.forEach(function (r) {
+        var at = new Date(r.createdAt);
+        if (at >= d0 && at < d1) { n++; q += (parseInt(r.qty, 10) || 0); }
+      });
+      out.days.push({ date: ymd(d0), count: n, qty: q });
+    }
+    return out;
   }
 
   function createQuote(id, opt) {
@@ -455,6 +670,13 @@
     return db.settings.terms;
   }
 
+  function setBenefitLimit(n) {
+    var db = load();
+    db.settings.benefitLimit = Math.max(0, parseInt(n, 10) || 0);
+    save(db);
+    return db.settings.benefitLimit;
+  }
+
   function exportJson() {
     return JSON.stringify(load(), null, 2);
   }
@@ -463,6 +685,9 @@
     var parsed = JSON.parse(text);
     if (!parsed || !Array.isArray(parsed.inquiries)) throw new Error('형식이 올바르지 않습니다.');
     if (!parsed.settings) parsed.settings = { terms: Object.assign({}, DEFAULT_TERMS) };
+    if (!Array.isArray(parsed.reservations)) parsed.reservations = [];
+    if (!parsed.seq) parsed.seq = { inquiry: parsed.inquiries.length, quote: 0, contract: 0, reservation: parsed.reservations.length };
+    if (typeof parsed.seq.reservation !== 'number') parsed.seq.reservation = parsed.reservations.length;
     save(parsed);
     return parsed;
   }
@@ -492,12 +717,26 @@
     STATUS: STATUS,
     STATUS_LABEL: STATUS_LABEL,
     USE_TYPES: USE_TYPES,
+    LAUNCH: LAUNCH,
+    TARGETS: TARGETS,
+    INSTALL_PERIODS: INSTALL_PERIODS,
+    BENEFIT: BENEFIT,
+    RES_STATUS: RES_STATUS,
+    RES_LABEL: RES_LABEL,
     DEFAULT_TERMS: DEFAULT_TERMS,
     load: load,
     save: save,
     get: get,
     update: update,
     createInquiry: createInquiry,
+    createReservation: createReservation,
+    getReservation: getReservation,
+    updateReservation: updateReservation,
+    setResStatus: setResStatus,
+    setResMemo: setResMemo,
+    benefitEligibility: benefitEligibility,
+    setBenefitLimit: setBenefitLimit,
+    reservationStats: reservationStats,
     createQuote: createQuote,
     createContract: createContract,
     signContract: signContract,
