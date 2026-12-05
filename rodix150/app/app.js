@@ -30,7 +30,8 @@
   function renderLanding() {
     setTitle('RODIX 150 렌탈 문의·견적·계약');
     view.innerHTML =
-      '<div class="hero"><div class="wrap">' +
+      '<div class="hero"><div class="wrap"><div class="hero-grid">' +
+        '<div class="hero-copy">' +
         '<span class="kicker">웰캅로보틱스 · RODIX 150 렌탈</span>' +
         '<h1><span class="en">RODIX 150</span>보도·도로 낙엽 청소,<br>3년 렌탈로 시작하세요</h1>' +
         '<p class="lead">낙엽·담배꽁초·전단지를 걸으며 빨아들이는 <b>보행식 진공 흡입 청소기</b>입니다.<br>' +
@@ -45,7 +46,9 @@
           '<a class="btn ghost" href="' + brandUrl + '" target="_blank" rel="noopener">웰캅로보틱스 전체 제품 보기</a>' +
         '</div>' +
         '<p style="font-size:12.5px;color:#5d7285;margin-top:10px">모델·사양은 <a href="https://sk01075577171-ctrl.github.io/rodix150/" target="_blank" rel="noopener">RODIX 150 제품 안내</a>에서 자세히 볼 수 있습니다.</p>' +
-      '</div></div>' +
+        '</div>' +
+        '<div class="hero-shot"><img src="https://sk01075577171-ctrl.github.io/rodix150/assets/rodix150-hero.png" alt="RODIX 150 보행식 진공 흡입 청소기" loading="eager"></div>' +
+        '</div></div></div>' +
 
       '<section class="section alt" id="pricing"><div class="wrap">' +
         '<h2>요금</h2>' +
