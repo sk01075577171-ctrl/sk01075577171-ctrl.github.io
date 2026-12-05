@@ -167,7 +167,7 @@
           '<div class="list">' + listHtml + '</div>' +
         '</section>' +
 
-        '<section class="panel">' + (cur ? resDetailHtml(cur, st) : '<div class="detail-empty">왼쪽에서 사전예약을 선택하세요.<br><span style="font-size:12px">샘플 3건이 들어 있습니다.</span></div>') + '</section>' +
+        '<section class="panel">' + (cur ? resDetailHtml(cur, st) : '<div class="detail-empty">왼쪽에서 사전예약을 선택하세요.</div>') + '</section>' +
       '</div>';
   }
 
@@ -611,4 +611,11 @@
   }
 
   render();
+
+  var adt = document.getElementById('adminDemoText');
+  var af = CFG.form || {};
+  var ae = af.entries || {};
+  if (adt && af.id && ae.name && ae.phone) {
+    adt.innerHTML = '<b>사전예약은 구글 폼으로 접수됩니다.</b> 아래 목록·집계는 이 브라우저에 저장된 자료이고, 전체 접수는 응답 시트가 원본입니다. 로그인 기능은 아직 없습니다.';
+  }
 })();
