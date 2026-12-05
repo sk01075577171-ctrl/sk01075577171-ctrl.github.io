@@ -587,7 +587,8 @@
   /* ---------------- 라우터 ---------------- */
   function router() {
     var h = location.hash || '';
-    if (h && h.charAt(0) !== '#' ) return;
+    if (!h || h === '#') { renderLanding(); return; }
+    if (h.charAt(0) !== '#') return;
     if (h.indexOf('#/') !== 0) {
       /* 구역 이동용 앵커(#inquiry 등)는 화면을 다시 그리지 않는다 */
       return;
