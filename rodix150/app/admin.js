@@ -141,6 +141,10 @@
           '<div class="panel-body"><div class="table-scroll"><table><thead><tr><th>대상</th><th class="num">건</th><th class="num">대수</th></tr></thead><tbody>' + targetRows + '</tbody></table></div></div></section>' +
       '</div>' +
 
+      '<section class="panel" style="margin-top:12px"><div class="panel-head"><h2>유입 경로</h2><span class="tag">?utm_source= · ?ref=</span></div>' +
+        '<div class="panel-body"><div class="table-scroll"><table><thead><tr><th>경로</th><th class="num">건</th><th class="num">대수</th></tr></thead><tbody>' + sourceRows + '</tbody></table></div>' +
+        '<p class="mini-note">링크에 붙인 utm_source / ref 값이 그대로 쌓입니다. 어떤 링크로 홍보했는지 비교하는 값입니다.</p></div></section>' +
+
       '<section class="panel" style="margin-top:12px"><div class="panel-head"><h2>사전예약 혜택 — 출시 때 준비할 수량</h2><span class="tag">필터 5장 + 호스 1개 / 1대</span></div>' +
         '<div class="panel-body">' +
           '<div class="dash" style="grid-template-columns:repeat(2,1fr);margin-bottom:10px">' +
