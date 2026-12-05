@@ -72,7 +72,7 @@
       var h = Math.round(d.count / maxDay * 100);
       return '<div class="col' + (d.count ? ' hot' : '') + '" title="' + d.date + ' · ' + d.count + '건">' +
         '<b>' + (d.count || '') + '</b>' +
-        '<i style="height:' + (d.count ? Math.max(6, h) : 2) + '%"></i>' +
+        '<i style="height:' + (d.count ? Math.max(6, Math.round(d.count / maxDay * 74)) : 2) + 'px"></i>' +
         '<span>' + d.date.slice(6) + '</span></div>';
     }).join('');
 

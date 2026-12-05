@@ -270,7 +270,7 @@ details.set .inner{padding:0 14px 14px;border-top:1px solid var(--line)}
 .metric b{display:block;font-size:19px;color:var(--navy);line-height:1.25;margin-top:2px}
 .metric b em{font-style:normal;font-size:12px;color:var(--muted);font-weight:600}
 .dash{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
-.bars{display:flex;align-items:flex-end;gap:5px;height:110px;margin:6px 0 2px}
+.bars{display:flex;align-items:flex-end;gap:5px;height:104px;margin:6px 0 2px}
 .bars .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;min-width:0}
 .bars .col i{display:block;width:100%;background:#c7dcee;border-radius:4px 4px 0 0;min-height:2px}
 .bars .col.hot i{background:var(--orange)}
