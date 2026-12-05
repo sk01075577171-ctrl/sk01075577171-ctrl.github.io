@@ -765,4 +765,5 @@
   var dt = document.getElementById('demoText');
   if (dt && formReady()) {
     dt.innerHTML = '<b>무료 사전예약.</b> 입력하신 내용은 담당자에게 전달됩니다. (예약금·결제 없음) — 문의 1661-4112 (3번)';
+  }
 })();
