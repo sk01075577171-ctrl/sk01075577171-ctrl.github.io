@@ -16,21 +16,36 @@
   }
 
   /* 구글 폼으로 접수 전송 (no-cors: 응답 본문은 읽을 수 없다) */
+  var TARGET_MAP = {
+    '아파트·주거단지': '아파트',
+    '학교·교육기관': '학교',
+    '공공기관·지자체': '공공기관',
+    '상가·상업시설': '상가·공장',
+    '공장·물류센터': '상가·공장',
+    '기타': '기타'
+  };
+  function qtyLabel(n) {
+    if (n <= 5) return n + '대';
+    if (n <= 10) return '6~10대';
+    return '10대 이상';
+  }
   function postToForm(rec) {
     var f = CFG.form, e = f.entries || {};
     var p = new URLSearchParams();
     function put(k, v) { if (e[k]) p.append('entry.' + e[k], v === null || v === undefined ? '' : String(v)); }
     put('name', rec.name);
     put('phone', rec.phone);
-    put('region', rec.region);
-    put('dong', rec.dong);
-    put('target', rec.target);
-    put('qty', rec.qty + '대');
-    put('message', rec.message);
-    put('consent', f.consentValue || '동의');
+    put('region', rec.region + (rec.dong ? ' ' + rec.dong : ''));
+    put('target', TARGET_MAP[rec.target] || '기타');
+    put('qty', qtyLabel(parseInt(rec.qty, 10) || 1));
+    var msg = rec.message || '';
+    if (rec.installPeriod && rec.installPeriod !== '미정') {
+      msg = (msg ? msg + '\n\n' : '') + '[설치 희망 시기] ' + rec.installPeriod;
+    }
+    put('message', msg);
+    put('consent', f.consentValue || '동의합니다');
+    if (rec.benefitOptIn) put('messageOptIn', f.consentValue || '동의합니다');
     put('source', rec.source || '');
-    put('submittedAt', new Date(rec.createdAt).toLocaleString('ko-KR'));
-    if (!e.region && e.dong) p.append('entry.' + e.dong, rec.region + ' ' + rec.dong);
 
     var url = 'https://docs.google.com/forms/d/e/' + encodeURIComponent(f.id) + '/formResponse';
     var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
@@ -201,15 +216,15 @@
             '<div class="field full"><label for="message">문의 내용</label>' +
               '<textarea id="message" name="message" placeholder="청소 구역, 현재 인원, 도입 시기 등 알고 싶은 점을 적어 주세요."></textarea></div>' +
             '<div class="field full">' +
-              '<div class="consent-box"><b>개인정보 수집·이용 안내</b><br>' +
+              '<div class="consent-box"><b>개인정보 수집·이용 동의</b><br>' +
               '수집 항목: 이름, 연락처, 설치 희망 지역, 설치 대상, 희망 수량, 문의 내용<br>' +
-              '이용 목적: 사전예약 접수, 출시 안내·상담 연락, 출시 물량·지역 배송 계획 수립<br>' +
-              '보유 기간: 사전예약 종료 또는 출시 후 상담 종료 시까지 (최대 2년)<br>' +
+              '이용 목적: 사전예약 접수·상담, 출시·설치 일정 안내<br>' +
+              '보유 기간: 출시 후 1년 (계약 체결 시 계약 관련 법정 보존 기간)<br>' +
               '동의를 거부할 수 있으며, 이 경우 사전예약 접수가 어렵습니다.</div>' +
               '<label class="check" style="margin-top:9px"><input type="checkbox" id="consent" name="consent">' +
               '<span>위 개인정보 수집·이용에 동의합니다. <span class="req">*</span></span></label>' +
               '<label class="check" style="margin-top:8px"><input type="checkbox" id="benefitOptIn" name="benefitOptIn">' +
-              '<span>사전예약 혜택(필터 5장 + 호스 1개) 안내를 받는 데 동의합니다. <span style="color:#5d7285">(선택)</span></span></label>' +
+              '<span>카카오톡·문자로 사전예약 확정·출시·설치 일정 안내를 받는 데 동의합니다. <span style="color:#5d7285">(선택 · 사전예약 혜택 안내 포함)</span></span></label>' +
             '</div>' +
           '</div>' +
           '<div class="err" id="formErr"></div>' +

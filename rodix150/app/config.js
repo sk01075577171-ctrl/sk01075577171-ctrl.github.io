@@ -1,30 +1,26 @@
 /* 로딕스 렌탈 — 접수 백엔드 설정 (구글 폼)
+ * 2026-12-06 홍보 핸드오프에서 받은 실제 폼 값으로 연결함.
  *
- * 폼이 준비되면 아래 값만 채우면 됩니다. 값이 비어 있으면 앱은 "체험판"으로 동작하고
- * 화면에 "담당자에게 전달되지 않습니다"라고 정직하게 표시합니다.
- *
- * FORM_ID: https://docs.google.com/forms/d/e/<FORM_ID>/viewform 의 <FORM_ID>
- * entries: 각 질문의 entry 번호 (viewform HTML의 entry.0000000000)
- *   - 설치 지역이 "시·군"과 "읍·면·동"으로 나뉘어 있으면 region/dong에 각각,
- *     하나로 되어 있으면 region에만 넣고 dong은 비워 둡니다.
- * sheetUrl: 응답 스프레드시트 주소 (관리자 화면의 '시트에서 보기' 링크)
+ * 폼: 로딕스 150 사전예약
+ * viewform: https://docs.google.com/forms/d/e/1FAIpQLScVo-JtdC7csob8kN_IZnOYIWm34DTM__Z9JV7hEOsvDXGH5Q/viewform
+ * 응답 시트: https://docs.google.com/spreadsheets/d/1HnZQm_n0s-bkPMaFl1Ec4MgmcukBLGWmhPEBBLLQN1I/edit
  */
 window.RODIX_CONFIG = {
   form: {
-    id: '',
+    id: '1FAIpQLScVo-JtdC7csob8kN_IZnOYIWm34DTM__Z9JV7hEOsvDXGH5Q',
     entries: {
-      name: '',
-      phone: '',
-      region: '',
-      dong: '',
-      target: '',
-      qty: '',
-      message: '',
-      consent: '',
-      source: '',
-      submittedAt: ''
+      name: '430870869',        /* 이름 (담당자 성함) */
+      phone: '1989146358',      /* 연락처 */
+      region: '694420473',      /* 설치 희망 지역 (시·군·동) — 앱에서 시·군 + 읍·면·동을 합쳐 보냄 */
+      target: '2026041297',     /* 설치 대상: 아파트 / 학교 / 공공기관 / 상가·공장 / 기타 */
+      qty: '1013713576',        /* 희망 수량: 1~5대 / 6~10대 / 10대 이상 / 미정 */
+      message: '549380679',     /* 문의 내용 (설치 희망 시기를 뒤에 붙임) */
+      consent: '1357991314',    /* 개인정보 수집·이용 동의 → "동의합니다" */
+      messageOptIn: '823018428',/* 카카오톡 등 메시지 수신 동의 (선택) → "동의합니다" */
+      source: '751693565'       /* 유입경로 (자동 기록) */
     },
-    consentValue: '동의'
+    consentValue: '동의합니다',
+    viewUrl: 'https://docs.google.com/forms/d/e/1FAIpQLScVo-JtdC7csob8kN_IZnOYIWm34DTM__Z9JV7hEOsvDXGH5Q/viewform'
   },
-  sheetUrl: ''
+  sheetUrl: 'https://docs.google.com/spreadsheets/d/1HnZQm_n0s-bkPMaFl1Ec4MgmcukBLGWmhPEBBLLQN1I/edit'
 };
