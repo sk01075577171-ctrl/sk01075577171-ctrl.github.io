@@ -300,6 +300,8 @@
 
     var mc = $('#makeContract');
     if (mc) mc.addEventListener('click', function () {
+      if (cur.contract && cur.contract.status === 'signed' &&
+          !confirm('서명이 완료된 계약서가 있습니다. 새로 발행하면 기존 서명본을 덮어씁니다. 계속할까요?')) return;
       var db = S.load();
       S.createContract(cur.id, {
         signerName: $('#cName').value.trim(),
